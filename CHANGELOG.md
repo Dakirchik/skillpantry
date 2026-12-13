@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.4
+
+Updated the terminal catalog with a light theme and clearer highlights for the selected item. The About screen links to GitHub and Habr.
+
 ## 0.5.0 — 2026-11-02
 
 First public release. Everything below (0.1.0–0.4.1) was built before publishing and ships in it.

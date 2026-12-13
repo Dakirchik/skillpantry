@@ -1142,6 +1142,31 @@ def language_screen(t: Term) -> None:
     i18n.set_lang(None if choice == "auto" else choice)
 
 
+def dakir_info():
+    return [(T("Aleksey Fomin · @Dakirchik", "Алексей Фомин · @Dakirchik"), BOLD),
+            (T("DAKIR — Engineering the Everyday.",
+               "DAKIR — Инженерия повседневности."), "")]
+
+
+def dakir_profiles(t: Term) -> None:
+    import webbrowser
+    urls = {"github": "https://github.com/Dakirchik", "habr": "https://habr.com/ru/users/Dakirchik/"}
+    items = [Item("github", "GitHub"), Item("habr", T("Habr", "Хабр")), Item("back", T("Back", "Назад"))]
+    result = select(t, items, title=T("Aleksey Fomin · @Dakirchik", "Алексей Фомин · @Dakirchik"),
+                    crumbs=T("About DAKIR", "О DAKIR"),
+                    details=lambda item: dakir_info() + [("", ""), (urls.get(item.key, ""), CYAN)],
+                    hint=T("Enter open in browser · Esc back", "Enter открыть в браузере · Esc назад"))
+    if result.back or result.keys[0] == "back":
+        return
+    url = urls[result.keys[0]]
+    try:
+        if webbrowser.open(url):
+            return
+    except (OSError, webbrowser.Error):
+        pass
+    message(t, [(url, CYAN)], title=T("Open in browser", "Открыть в браузере"))
+
+
 def home(t: Term, cat: Catalog) -> None:
     last = "install"
     while True:
@@ -1159,6 +1184,7 @@ def home(t: Term, cat: Catalog) -> None:
                  YELLOW if stale else ""),
             Item("add", T("Add your own", "Добавить своё"), T(f"mine: {len(own)}", f"своих: {len(own)}") if own else "", CYAN),
             Item("doctor", T("Check the environment", "Проверить окружение")),
+            Item("dakir", T("About DAKIR", "О DAKIR")),
             Item("lang", "Language / Язык", i18n.NAMES[i18n.lang()], DIM),
             Item("quit", T("Quit", "Выход")),
         ]
@@ -1193,6 +1219,7 @@ def home(t: Term, cat: Catalog) -> None:
                      ("", ""), (T("Catalog descriptions switch too.", "Описания каталога тоже переключаются."), DIM)],
             "doctor": [(T("Environment check", "Проверка окружения"), BOLD), ("", ""),
                        (T("Git, Node, uv, installed agents, catalog and data paths.", "Git, Node, uv, установленные агенты, пути к каталогу и данным."), "")],
+            "dakir": dakir_info(),
             "quit": [("", "")],
         }
         if cat.errors:
@@ -1220,6 +1247,8 @@ def home(t: Term, cat: Catalog) -> None:
                 Wizard(t, cat, preselect=ids).run()
         elif last == "lang":
             language_screen(t)
+        elif last == "dakir":
+            dakir_profiles(t)
         elif last == "doctor":
             from skillpantry.cli import cmd_doctor
             with t.suspend():

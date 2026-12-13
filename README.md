@@ -1,3 +1,5 @@
+![DAKIR · skillpantry](docs/dakir.svg)
+
 # skillpantry
 
 **English** · [Русский](README.ru.md)
@@ -7,13 +9,19 @@ Claude Code, Codex, Gemini CLI, Cursor or a plain folder.** Every entry is pinne
 audited before install and removable with one command.
 
 [![CI](https://github.com/Dakirchik/skillpantry/actions/workflows/ci.yml/badge.svg)](https://github.com/Dakirchik/skillpantry/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-FFB020.svg)](LICENSE)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab.svg)
 ![Windows · macOS · Linux](https://img.shields.io/badge/os-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555.svg)
 ![Zero dependencies](https://img.shields.io/badge/dependencies-0-success.svg)
 ![English · Русский](https://img.shields.io/badge/lang-English%20%C2%B7%20%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-informational.svg)
 
-![skillpantry: pick entries by category, read the details, install into any agent](docs/img/screenshot.png)
+In the main menu, press **D** for About DAKIR or **T** to switch themes for this session in a truecolor terminal.
+
+![skillpantry · DAKIR](docs/img/nova.png)
+
+[Light theme](docs/img/nova-light.png)
+
+Sample selection with demo data. Use the arrow keys to move, Enter to confirm and Esc to go back.
 
 ## Why
 
@@ -207,3 +215,17 @@ manageable.
 
 [MIT](LICENSE). Catalogued skills and plugins belong to their authors under their own licenses, listed
 per entry.
+
+[DAKIR artwork terms](NOTICE.txt)
+
+---
+
+## About DAKIR
+
+In a truecolor terminal, set `DAKIR_THEME=light` before launching the interactive menu for the light palette. The default is dark. Set `NO_COLOR=1` to disable colors.
+
+Select **About DAKIR** in the main menu to open a profile in your browser.
+
+**DAKIR — Engineering the Everyday.**
+
+Built by DAKIR · [GitHub](https://github.com/Dakirchik) · [Habr](https://habr.com/ru/users/Dakirchik/)

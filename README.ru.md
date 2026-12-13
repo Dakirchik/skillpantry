@@ -1,3 +1,5 @@
+![DAKIR · skillpantry](docs/dakir.svg)
+
 # skillpantry
 
 [English](README.md) · **Русский**
@@ -7,12 +9,18 @@
 на коммите, проходит аудит перед установкой и удаляется одной командой.
 
 [![CI](https://github.com/Dakirchik/skillpantry/actions/workflows/ci.yml/badge.svg)](https://github.com/Dakirchik/skillpantry/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-FFB020.svg)](LICENSE)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab.svg)
 ![Windows · macOS · Linux](https://img.shields.io/badge/os-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555.svg)
 ![Zero dependencies](https://img.shields.io/badge/dependencies-0-success.svg)
 
-![skillpantry: выбор записей по категориям, подробности, установка в любой ИИ](docs/img/screenshot-ru.png)
+В главном меню нажмите **D** для раздела «О DAKIR» или **T** для смены темы до выхода. Смена темы доступна в полноцветном терминале.
+
+![skillpantry · DAKIR](docs/img/nova-ru.png)
+
+[Светлая тема](docs/img/nova-ru-light.png)
+
+Пример выбора в терминале на демонстрационных данных. Стрелки перемещают курсор, Enter подтверждает выбор, Esc возвращает назад.
 
 ## Зачем
 
@@ -304,3 +312,17 @@ python -m pytest -q
 
 MIT. Скиллы и плагины в каталоге принадлежат их авторам и распространяются по своим лицензиям
 (указаны в каждой записи).
+
+[Условия использования графики DAKIR](NOTICE.txt)
+
+---
+
+## О DAKIR
+
+В терминале с поддержкой True Color можно задать `DAKIR_THEME=light` перед запуском меню для светлой темы. По умолчанию используется тёмная. Чтобы отключить цвета, задайте `NO_COLOR=1`.
+
+Выберите **О DAKIR** в главном меню, затем откройте нужный профиль в браузере.
+
+**DAKIR — Инженерия повседневности.**
+
+Built by DAKIR · [GitHub](https://github.com/Dakirchik) · [Хабр](https://habr.com/ru/users/Dakirchik/)
