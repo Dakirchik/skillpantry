@@ -1,5 +1,7 @@
-Open **pantry → Skills across PCs → Restore on this PC**. Select a copy and pick skills with Space or restore all. Choose global Codex skills (~/.agents/skills), a project or the library. Review scripts and destination paths before confirming. Replaced files are backed up.
+# SkillPantry 0.10.0
 
-Use only trusted copies. Restore reads one source and does not upload data.
+Откройте **pantry → Скиллы между ПК → Сохранить скиллы на диски**. Программа найдёт пользовательские скиллы и сравнит их с копиями. Новые и изменённые уже отмечены. Пробел снимает отметку. Нажмите Enter, проверьте список и пути, затем выберите «Сохранить на диски». Одно подтверждение действует для всех доступных подключённых хранилищ. Подключите отсутствующие диски и повторите отправку позже. Для обмена библиотекой в обе стороны есть отдельное действие.
+
+Open **pantry → Skills across PCs → Save skills to drives**. New and changed personal skills are preselected. Use Space to exclude items, review the plan with Enter and confirm once for all available drives. Skip the manual library import. Reconnect offline drives and repeat to catch up.
 
 Built by [DAKIR](https://dakir.tech/) · [Telegram](https://t.me/dakirtech)

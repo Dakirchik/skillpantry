@@ -160,8 +160,8 @@ def revision(sha, old):
     return [sha, digest((sha+"".join(parent)).encode())[:32], *parent]
 
 
-def exchange(a, source, kind):
-    online, _ = locations(a, source.root)
+def exchange(a, source, kind, *, publish=None, prepared=None):
+    online = prepared if prepared is not None else locations(a, source.root)[0]
     rel = f"DAKIR-Relay/v2/{kind}/{a.channel}"
     folders = [checked(r, rel) for r in online]
     local = a.state.expanduser().resolve()/"v2"/kind/a.channel/digest(str(source.root).encode())[:16]
@@ -170,6 +170,8 @@ def exchange(a, source, kind):
     paths = [local/"index.json"]+[checked(f,"index.json") for f in folders]
     indexes = [load_index(p) for p in paths]
     scanned = [dict(s.scan()) for s in stores]
+    if publish:
+        publish(online,scanned,indexes)
     changes = [dict() for _ in stores]
     names = sorted(set().union(*scanned))
     if len({k.casefold() for k in names}) != len(names):
@@ -185,7 +187,7 @@ def exchange(a, source, kind):
         if not heads:
             raise ValueError("Повреждена история версий")
         different = len({r[0] for r in heads}) > 1
-        if different and not (name in a.keep_local and rows[0]):
+        if not publish and different and not (name in a.keep_local and rows[0]):
             print("Конфликт · обе версии сохранены",label)
             conflicts += 1
             if a.apply:
@@ -195,8 +197,8 @@ def exchange(a, source, kind):
                         if content is not None and digest(content)==row[0]:
                             atomic(checked(local/"conflicts"/run_id/str(i),name),content)
             continue
-        winner = rows[0] if different else heads[0]
-        if len({r[1] for r in heads}) > 1:
+        winner = rows[0] if publish or different else heads[0]
+        if (publish and winner not in heads) or len({r[1] for r in heads}) > 1:
             parents = sorted({rev for r in active for rev in r[1:]})
             merged = revision(winner[0],["",*parents])
         else:

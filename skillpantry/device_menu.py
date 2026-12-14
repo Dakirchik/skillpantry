@@ -1,5 +1,6 @@
 """Device exchange inside the product's regular terminal UI."""
 import argparse
+import subprocess
 import io
 import json
 from contextlib import redirect_stdout, redirect_stderr
@@ -12,8 +13,27 @@ CONFIG = Path.home()/".dakir-relay"/"skillpantry.json"
 
 
 def choose(t, title, choices, lines=()):
-    result = select(t, [Item(key, text) for key,text in choices], title=title,
-                    details=lambda _:list(lines), right_enters=True)
+    help_text = {
+        "add":T("Select a local folder, a network share or an external drive.","Укажите местную папку, сетевую папку или внешний диск."),
+        "yandex":T("Use the Yandex Disk folder on this PC.","Использовать папку Яндекс Диска на этом ПК."),
+        "git":T("Use a dedicated private clone. Exchange pulls and pushes commits.","Выберите отдельный приватный клон. При обмене Git получает и отправляет коммиты."),
+        "no":T("Go back without writing.","Вернуться без записи."),
+        "manual":T("Enter a folder path.","Введите путь к папке."),
+        "auto":T("Match paths in your home folder.","Ищем существующие папки в вашем профиле."),
+        "one":T("Choose a shared destination for the selected chats.","Выберите один проект для всех отмеченных чатов."),
+        "db":T("Keep the text in the local archive only.","Сохранить текст только в местном архиве."),
+        "global":T("Available in every project.","Будут доступны во всех проектах."),
+        "project":T("Choose one project folder.","Укажите папку одного проекта."),
+        "library":T("Save privately without activating skills.","Сохранить без подключения к проектам."),
+        "all":T("Select every item for preview.","Включить всё в предварительный список."),
+        "some":T("Use Space to mark individual items.","Отметьте нужные строки пробелом."),
+        "files":T("Inspect paths without writing.","Посмотреть пути без записи."),
+        "back":T("Return to the list and change the check marks.","Вернуться к списку и изменить отметки."),
+    }
+    def detail(it):
+        desc = help_text.get(it.key,it.label)
+        return [(desc,GREEN),("", ""),*lines]
+    result = select(t, [Item(key, text) for key,text in choices], title=title,details=detail)
     return None if result.back or not result.keys else result.keys[0]
 
 
@@ -47,7 +67,7 @@ def setup(t, config):
         for i,path in enumerate(paths):
             choices.append((str(i),T("Disconnect","Отключить")+" · "+path))
         key=choose(t,T("Storage folders","Папки для обмена"),choices,
-                   [(T("Disconnecting keeps all files.","При отключении все файлы сохранятся."),DIM)])
+                   [(T("Disconnecting keeps all files.","При отключении все файлы сохранятся."),DIM)]+[(p,GREEN if Path(p).is_dir() else RED) for p in paths])
         if not key:
             return
         if key.isdigit():
@@ -224,30 +244,60 @@ def restore_here(t, context, cfg):
 
 
 
+
+def device_choice(t,paths,last):
+    items,notes = [],{}
+    for heading,options in groups():
+        items.append(Item("#"+heading,heading,header=True))
+        for key,label,description in options:
+            items.append(Item(key,label))
+            notes[key] = description
+    def details(it):
+        result = [(it.label,GREEN),("", ""),(notes[it.key],""),("", "")]
+        if it.key in ("remove","open","project"):
+            return result
+        result += [(T("Connected folders","Папки для обмена"),DIM)]
+        result += [(path,GREEN) if Path(path).is_dir() else
+                   (T("Offline · ","Недоступна · ")+path,RED) for path in paths]
+        if not paths:
+            result.append((T("Choose Drives and folders to connect storage.",
+                             "Добавьте хранилище в «Диски и папки»."),DIM))
+        return result + [("", ""),(warning,YELLOW)]
+    result = select(t,items,title=title,crumbs=T("Transfer","Перенос"),details=details,
+                    start=last or ("folders" if not paths else None))
+    return None if result.back or not result.keys else result.keys[0]
+
+
+def common_actions():
+    return (T("Settings and help","Настройки и помощь"),[
+        ("folders",T("Drives and folders","Диски и папки"),
+         T("Connect Yandex Disk, a private Git clone or several USB drives. Disconnecting leaves copies intact.",
+           "Добавьте Яндекс Диск, локальный клон приватного Git или несколько внешних дисков. Отключение сохранит копии.")),
+        ("remove",T("Removal instructions","Как удалить программу"),
+         T("See what is kept. To uninstall, use Updates and removal on the home screen.",
+           "Здесь только инструкция. Для удаления откройте «Обновление и удаление» в главном меню."))])
+
+
 def screen(t, context):
     cfg=json.loads(CONFIG.read_bytes()) if CONFIG.exists() else {}
+    key = None
     while True:
-        paths=folders(cfg)
-        summary=[(warning,YELLOW),("", "")]+[(path,GREEN if Path(path).is_dir() else RED) for path in paths]
-        if not paths:
-            summary.append((T("New PC? Choose Restore to find copies.","Новый ПК? Для поиска копий выберите «Восстановить на этом ПК»."),DIM))
-        choices=list(actions)
-        choices.insert(len(choices) if paths else 0,("folders",T("Drives and folders","Диски и папки")))
-        choices.insert(1 if not paths else 0,("restore",T("Restore on this PC","Восстановить на этом ПК")))
-        choices.append(("remove",T("How to uninstall","Как удалить программу")))
-        key=choose(t,title,choices,summary)
+        key = device_choice(t,folders(cfg),key)
+
         if not key:
             return
         try:
             if key=="remove":
                 show(t,T("How to uninstall","Как удалить программу"),[(uninstall,""),("", ""), (str(CONFIG),DIM)])
+            elif key=="send":
+                send_here(t,cfg)
             elif key=="restore":
                 restore_here(t,context,cfg)
             elif key=="folders":
                 setup(t,cfg)
             else:
                 action(t,context,key,cfg)
-        except (ValueError,OSError,RuntimeError,InstallError) as exc:
+        except (ValueError,OSError,RuntimeError,InstallError,subprocess.SubprocessError) as exc:
             show(t,T("Could not complete the action","Не удалось выполнить действие"),[(str(exc),RED)])
 
 
@@ -259,9 +309,25 @@ from .installer import InstallError
 title=T("Skills across PCs","Скиллы между ПК")
 warning=T("Anyone with access can read or edit these files. Review scripts before use.",
           "Файлы доступны всем, у кого есть доступ к папке. Проверьте скрипты перед подключением.")
-actions=[("collect",T("Choose skills on this PC","Выбрать скиллы с этого ПК")),
-         ("sync",T("Sync the library","Синхронизировать библиотеку")),
-         ("project",T("Add skills to a project","Подключить скиллы к проекту"))]
+def groups():
+    return [
+        (T("Transfer","Перенос между ПК"),[
+            ("send",T("Save skills to drives","Сохранить скиллы на диски"),
+             T("This PC → drives. New and changed skills are preselected. Use Space to exclude any, then review and confirm once.",
+               "Этот ПК → диски. Найдём личные скиллы и отметим новые и изменённые. Пробел снимает отметку. Подтвердите весь список один раз.")),
+            ("restore",T("Restore on this PC","Восстановить на этом ПК"),
+             T("Drive → this PC. Choose skills for all Codex projects, one project or the library. Nothing is sent back.",
+               "Диск → этот ПК. Установите скиллы во все проекты Codex, в один проект или только в библиотеку. На диск ничего не отправляется."))]),
+        (T("Local library","Местная библиотека"),[
+            ("project",T("Add skills to a project","Подключить скиллы к проекту"),
+             T("Library → one project. Review each skill and choose whether to add it. No disk required.",
+               "Библиотека → один проект. Выберите папку проекта и разрешите или пропустите каждый скилл. Диск не требуется.")),
+            ("sync",T("Exchange library and disk copies","Обменять библиотеку с дисками"),
+             T("Library ↔ drives. Preview changes in both directions. This does not scan installed skills.",
+               "Библиотека ↔ диски. Обмен в обе стороны после просмотра изменений. Для новых установленных скиллов выберите «Сохранить скиллы на диски»."))]),
+        common_actions()]
+
+
 uninstall=T("Run pantryctl uninstall to remove the commands. Project skills and storage folders stay in place. Remove this settings file to reset sync.",
             "Выполните pantryctl uninstall для удаления команд. Скиллы в проектах и копии на дисках останутся. Для сброса настроек удалите файл ниже.")
 
@@ -323,3 +389,83 @@ def info(item):
     desc=cloud.re.search(r"(?m)^description:\s*(.+)",doc)
     return [(item.name,GREEN),("".join(c for c in desc.group(1) if c.isprintable()) if desc else "SKILL.md",""),
             (str(item.source),DIM),("→ "+str(item.destination),""), (warning,YELLOW)]+[(s,YELLOW) for s in item.warnings]
+
+def send_here(t,cfg):
+    from . import publish
+    if not folders(cfg):
+        setup(t,cfg)
+        if not folders(cfg):
+            return
+    parser = argparse.ArgumentParser()
+    relay.options(parser)
+    args = parser.parse_args(storage_args(cfg))
+    if not cloud.re.fullmatch("[a-zA-Z0-9_-]{1,48}",args.channel):
+        raise ValueError(T("Check collection name","Проверьте имя набора"))
+    library = relay.checked(home_dir(),"library/"+args.channel+"/.agents/skills")
+    output = io.StringIO()
+    with redirect_stdout(output):
+        plan = publish.Plan(args,library)
+    states = {
+        "new":T("New","Новые"), "changed":T("Changed or missing copies","Изменены или есть не на всех дисках"),
+        "review":T("Different disk version · review","На диске другая версия · проверьте"),
+        "same":T("Up to date","Синхронизированы"),
+        "duplicate":T("Different local versions","Разные версии на ПК"),
+    }
+    destinations = [(str(p),GREEN) for p in plan.online]+[
+        (T("Offline · ","Недоступен · ")+str(p),RED) for p in plan.offline]
+    if plan.warnings:
+        show(t,T("Check these folders","Проверьте эти папки"),[(s, YELLOW) for s in plan.warnings])
+    if not plan.items:
+        show(t,title,[(T("No personal skills found","Личные скиллы не найдены"),YELLOW)]+[(str(p),DIM) for p in publish.roots()])
+        return
+    entries, defaults = [], []
+    for state,label in states.items():
+        group = [s for s in plan.items.values() if s.status==state]
+        if group:
+            entries.append(Item("#"+state,label+" · "+str(len(group)),header=True))
+        for s in group:
+            blocked = label if state in ("duplicate","same") else None
+            entries.append(Item(s.name,s.name,disabled=blocked))
+            if state in ("new","changed"):
+                defaults.append(s.name)
+
+    def details(row):
+        s = plan.items[row.key]
+        lines = [(s.name,GREEN),(str(s.path),DIM)]
+        if s.status=="review":
+            lines.append((T("Selecting replaces the different disk version with this PC's files. A backup is saved.",
+                            "Если отметить, файлы с ПК заменят другую версию на диске. Старая версия сохранится в резервной копии."),YELLOW))
+        lines += [(T("Files to copy","Скопировать файлов")+" · "+str(n)+" → "+str(p),"" if n else DIM) for p,n in s.details]
+        lines += [(T("Excluded","Исключено")+" · "+s,DIM) for s in s.excluded]
+        return lines + [(T("Space toggles a skill. Enter shows the plan.","Пробел меняет выбор. Enter покажет план."),YELLOW)]
+    while True:
+        picked = select(t,entries,title=T("1/2 · Skills on this PC","1/2 · Скиллы на этом ПК"),crumbs=title,
+                        multi=True,selected=defaults,details=details,empty_means_cursor=False,allow_empty=True)
+        if picked.back or not picked.keys:
+            return
+        defaults = picked.keys
+        lines = [(T("From PC to all available drives","С этого ПК на все доступные диски"),GREEN),*destinations,
+                 (T("Local library","Местная библиотека")+" · "+str(library),DIM),
+                 (T("No encryption. No files are deleted.","Без шифрования. Файлы не удаляются."),YELLOW)]
+        for k in defaults:
+            s = plan.items[k]
+            lines.append((k+" · "+states[s.status],YELLOW if s.status=="review" else ""))
+        options = [("back",T("Change selection","Изменить выбор")),("files",T("Review files and paths","Список файлов и путей")),
+                   ("yes",T("Save to drives","Сохранить на диски")+" · "+str(len(defaults)))]
+        while True:
+            key = choose(t,T("2/2 · Confirm","2/2 · Подтверждение"),options,lines)
+            if key!="files":
+                break
+            show(t,title,lines+[(f,DIM) for k in defaults for f in plan.items[k].files])
+        if key=="back":
+            continue
+        if key!="yes":
+            return
+        try:
+            with redirect_stdout(output):
+                plan.apply(defaults)
+        except subprocess.SubprocessError as exc:
+            raise RuntimeError(T("Git failed. Check the clone and connection.","Ошибка Git. Проверьте клон и подключение.")) from exc
+        show(t,T("Saved","Сохранено"),[(T("Skills","Скиллов")+" · "+str(len(defaults)),GREEN),
+              *destinations,*[(name,"") for name in defaults]])
+        return
