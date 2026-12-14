@@ -25,6 +25,14 @@ Sample selection with demo data. Use the arrow keys to move, Enter to confirm an
 
 Open **pantry → Skills across PCs** to choose skills, sync a library and approve project copies. Disconnect a folder under **Drives and folders**. Run **pantryctl uninstall** to remove installed commands. The library, project copies and shared files remain. [Setup and removal (RU)](RELAY.ru.md).
 
+
+## Restore on a new PC
+
+Open **pantry → Skills across PCs → Restore on this PC**. Select a copy and pick skills with Space or restore all. Choose global Codex skills (~/.agents/skills), a project or the library. Review scripts and destination paths before confirming. Replaced files are backed up.
+
+Select one trusted, fully downloaded v2 copy. Discovery checks configured folders, Yandex Disk, OneDrive and Windows drives, including one level below each. For Git, update your local clone first. Restore never uploads files.
+
+
 ## Updates and removal
 
 Choose **Updates and removal → Check for updates**. Internet access is required. Open the release page to download an update. To remove the installed commands, select **Uninstall** and confirm. Personal data and shared copies remain. The command-line alternative is pantryctl uninstall.

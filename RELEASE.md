@@ -1,5 +1,5 @@
-Open the [DAKIR website](https://dakir.tech/) and [Telegram](https://t.me/dakirtech) from About DAKIR. GitHub and Habr profiles are available on the website.
+Open **pantry → Skills across PCs → Restore on this PC**. Select a copy and pick skills with Space or restore all. Choose global Codex skills (~/.agents/skills), a project or the library. Review scripts and destination paths before confirming. Replaced files are backed up.
 
-Open **pantry → Skills across PCs** to choose skills, sync a library and approve project copies. Disconnect a folder under **Drives and folders**. Run **pantryctl uninstall** to remove installed commands. The library, project copies and shared files remain. Files are stored without encryption. Use trusted folders only. Older encrypted archives remain separate.
+Use only trusted copies. Restore reads one source and does not upload data.
 
 Built by [DAKIR](https://dakir.tech/) · [Telegram](https://t.me/dakirtech)
