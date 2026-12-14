@@ -1,5 +1,7 @@
 ![DAKIR · skillpantry](docs/dakir.svg)
 
+**Optional device sync** · Run StartRelay.cmd or install the cloud extra for encrypted sync. [Guide in Russian](RELAY.ru.md).
+
 # skillpantry
 
 **English** · [Русский](README.ru.md)

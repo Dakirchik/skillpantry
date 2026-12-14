@@ -668,6 +668,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--refresh", action="store_true", help=T("fetch the source again", "перекачать источник"))
     s.set_defaults(func=cmd_install)
 
+    from . import cloud
+    cloud.register(sub)
+
     s = sub.add_parser("sync", help=T("copy installed skill folders between agents", "синхронизировать папки скиллов между агентами"))
     from skillpantry.sync import AGENTS
     s.add_argument("--from", dest="source", required=True, choices=AGENTS)

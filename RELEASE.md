@@ -1,3 +1,3 @@
-Updated the terminal catalog with a light theme and clearer highlights for the selected item. The About screen links to GitHub and Habr.
+Collect personal Codex skills, sync the library across devices and review each skill before adding it to a project. Skip a skill until its contents change. Approval is requested in the launcher or with the cloud command.
 
-Download skillpantry-0.6.4.zip, extract it and run install.cmd on Windows. See the included README for macOS and Linux instructions.
+Extract skillpantry-0.7.0.zip and run StartRelay.cmd on Windows with Python 3.11+. For the CLI, install the cloud extra with python -m pip install ".[cloud]". Preview the plan before applying changes.

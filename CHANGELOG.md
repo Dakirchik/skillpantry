@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 — Encrypted skill libraries and project-level approval
+
+Collect personal Codex skills, sync the library across devices and review each skill before adding it to a project. Skip a skill until its contents change. Approval is requested in the launcher or with the cloud command.
+
 ## 0.6.4
 
 Updated the terminal catalog with a light theme and clearer highlights for the selected item. The About screen links to GitHub and Habr.

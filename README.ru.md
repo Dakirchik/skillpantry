@@ -1,5 +1,7 @@
 ![DAKIR · skillpantry](docs/dakir.svg)
 
+**Обмен между ПК** · [Инструкция Relay](RELAY.ru.md). Запустите StartRelay.cmd. Для шифрования нужен пакет cryptography.
+
 # skillpantry
 
 [English](README.md) · **Русский**
