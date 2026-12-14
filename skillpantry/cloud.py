@@ -10,7 +10,7 @@ from .i18n import T
 
 
 def register(sub):
-    p = sub.add_parser("cloud", help=T("encrypted skill library across devices", "Зашифрованная библиотека скиллов между ПК"))
+    p = sub.add_parser("cloud", help=T("skill library across devices", "Библиотека скиллов между ПК"))
     relay.options(p)
     p.add_argument("--library", type=Path, help="Корень личной библиотеки")
     p.add_argument("--collect", action="store_true", help="Добавить личные скиллы Codex с этого ПК")
@@ -61,7 +61,7 @@ def command(cat, a):
         if library.is_relative_to(folder.expanduser().resolve()):
             raise ValueError("Разместите личную библиотеку вне облака")
 
-    def cycle(password):
+    def cycle():
         if a.collect:
             select(Layout("codex", "global", Path.home()), layout, {}, a.apply)
         root = layout.skills_dir("")
@@ -69,7 +69,7 @@ def command(cat, a):
             root.mkdir(parents=True, exist_ok=True)
         allowed = lambda n: "/" in n and bool(re.fullmatch("[a-z0-9][a-z0-9-]{0,63}", n.split("/")[0]))
         files = relay.Files(root, allowed)
-        status = relay.exchange(a, files, "skills", password)
+        status = relay.exchange(a, files, "skills")
         if not status and a.project and root.exists() and any(root.glob("*/SKILL.md")):
             project = a.project.resolve()
             state = a.state/"decisions"/a.channel/(relay.digest(str(project).encode())+".json")

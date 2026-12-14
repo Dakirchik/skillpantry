@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0
+
+Select the skills to share across PCs and approve project copies. Check for updates on demand with internet access and confirm before uninstalling.
+
+Open **pantry → Skills across PCs** to choose skills, sync a library and approve project copies. Disconnect a folder under **Drives and folders**. Run **pantryctl uninstall** to remove installed commands. The library, project copies and shared files remain. Files are stored without encryption. Use trusted folders only. Older encrypted archives remain separate.
+
 ## 0.7.0 — Encrypted skill libraries and project-level approval
 
 Collect personal Codex skills, sync the library across devices and review each skill before adding it to a project. Skip a skill until its contents change. Approval is requested in the launcher or with the cloud command.

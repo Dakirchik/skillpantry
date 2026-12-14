@@ -23,7 +23,11 @@ In the main menu, press **D** for About DAKIR or **T** to switch themes for this
 
 Sample selection with demo data. Use the arrow keys to move, Enter to confirm and Esc to go back.
 
-**[Device sync](https://github.com/Dakirchik/skillpantry/releases/latest)** · Collect personal skills and approve each one for a project. Run **StartRelay.cmd** on Windows or install the cloud extra for the CLI. [Setup guide in Russian](RELAY.ru.md).
+Open **pantry → Skills across PCs** to choose skills, sync a library and approve project copies. Disconnect a folder under **Drives and folders**. Run **pantryctl uninstall** to remove installed commands. The library, project copies and shared files remain. [Setup and removal (RU)](RELAY.ru.md).
+
+## Updates and removal
+
+Choose **Updates and removal → Check for updates**. Internet access is required. Open the release page to download an update. To remove the installed commands, select **Uninstall** and confirm. Personal data and shared copies remain. The command-line alternative is pantryctl uninstall.
 
 ## Why
 
@@ -221,6 +225,10 @@ per entry.
 [DAKIR artwork terms](NOTICE.txt)
 
 ---
+
+## Device sync and removal
+
+Open **pantry → Skills across PCs** to choose skills, sync a library and approve project copies. Disconnect a folder under **Drives and folders**. Run **pantryctl uninstall** to remove installed commands. The library, project copies and shared files remain. Shared files are unencrypted. Only use trusted storage. Earlier encrypted archives remain separate.
 
 ## About DAKIR
 
