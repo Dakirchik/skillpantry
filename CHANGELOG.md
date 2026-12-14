@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1
+
+Open the [DAKIR website](https://dakir.tech/) and [Telegram](https://t.me/dakirtech) from About DAKIR. GitHub and Habr profiles are available on the website.
+
 ## 0.8.0
 
 Select the skills to share across PCs and approve project copies. Check for updates on demand with internet access and confirm before uninstalling.
