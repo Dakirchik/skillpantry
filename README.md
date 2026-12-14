@@ -1,7 +1,5 @@
 ![DAKIR · skillpantry](docs/dakir.svg)
 
-**Optional device sync** · Run StartRelay.cmd or install the cloud extra for encrypted sync. [Guide in Russian](RELAY.ru.md).
-
 # skillpantry
 
 **English** · [Русский](README.ru.md)
@@ -14,7 +12,7 @@ audited before install and removable with one command.
 [![License: MIT](https://img.shields.io/badge/license-MIT-FFB020.svg)](LICENSE)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab.svg)
 ![Windows · macOS · Linux](https://img.shields.io/badge/os-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555.svg)
-![Zero dependencies](https://img.shields.io/badge/dependencies-0-success.svg)
+![Core](https://img.shields.io/badge/core-standard%20library-success.svg)
 ![English · Русский](https://img.shields.io/badge/lang-English%20%C2%B7%20%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-informational.svg)
 
 In the main menu, press **D** for About DAKIR or **T** to switch themes for this session in a truecolor terminal.
@@ -24,6 +22,8 @@ In the main menu, press **D** for About DAKIR or **T** to switch themes for this
 [Light theme](docs/img/nova-light.png)
 
 Sample selection with demo data. Use the arrow keys to move, Enter to confirm and Esc to go back.
+
+**[Device sync](https://github.com/Dakirchik/skillpantry/releases/latest)** · Collect personal skills and approve each one for a project. Run **StartRelay.cmd** on Windows or install the cloud extra for the CLI. [Setup guide in Russian](RELAY.ru.md).
 
 ## Why
 
@@ -49,7 +49,7 @@ with a hook you never read.
   categories and tags, skills/rules/MCP detected for you. Kept apart from the shared catalog.
 - **Updates**: see what is installed where, what changed upstream, update or remove in one go.
 - **English and Russian** everywhere — UI, installers and every catalog text.
-- **Zero dependencies**: Python 3.11+ standard library and Git. Windows consoles via `msvcrt`
+- **Core requirements**: Python 3.11+ standard library and Git. Windows consoles via `msvcrt`
   (Windows 10+, Windows Terminal), macOS and Linux via `termios`; a plain text menu everywhere else.
 - **Obsidian export** of the whole catalog as one note.
 
@@ -230,4 +230,4 @@ Select **About DAKIR** in the main menu to open a profile in your browser.
 
 **DAKIR — Engineering the Everyday.**
 
-Built by DAKIR · [GitHub](https://github.com/Dakirchik) · [Habr](https://habr.com/ru/users/Dakirchik/)
+Built by [DAKIR](https://github.com/Dakirchik) · [Habr](https://habr.com/ru/users/Dakirchik/)

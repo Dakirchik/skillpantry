@@ -1,7 +1,5 @@
 ![DAKIR · skillpantry](docs/dakir.svg)
 
-**Обмен между ПК** · [Инструкция Relay](RELAY.ru.md). Запустите StartRelay.cmd. Для шифрования нужен пакет cryptography.
-
 # skillpantry
 
 [English](README.md) · **Русский**
@@ -14,7 +12,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-FFB020.svg)](LICENSE)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab.svg)
 ![Windows · macOS · Linux](https://img.shields.io/badge/os-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555.svg)
-![Zero dependencies](https://img.shields.io/badge/dependencies-0-success.svg)
+![Core](https://img.shields.io/badge/core-standard%20library-success.svg)
 
 В главном меню нажмите **D** для раздела «О DAKIR» или **T** для смены темы до выхода. Смена темы доступна в полноцветном терминале.
 
@@ -23,6 +21,8 @@
 [Светлая тема](docs/img/nova-ru-light.png)
 
 Пример выбора в терминале на демонстрационных данных. Стрелки перемещают курсор, Enter подтверждает выбор, Esc возвращает назад.
+
+**[Синхронизация между ПК](https://github.com/Dakirchik/skillpantry/releases/latest)** · Выберите личные скиллы и подтвердите подключение каждого к проекту. В Windows запустите **StartRelay.cmd**. Для шифрования нужен пакет cryptography. [Инструкция](RELAY.ru.md).
 
 ## Зачем
 
@@ -40,7 +40,7 @@
 
 Логика — Python-пакет `skillpantry`, а за систему отвечает родной для каждой ОС скрипт `pantryctl`. Он находит Python 3.11+ и Git (и предлагает поставить, если их нет), создаёт
 команды `skillpantry`, `pantry` и `pantryctl`, добавляет их в PATH, пишет `~/.skillpantry/config.toml`
-и проверяет каталог. Зависимостей нет, отдельное окружение и pip не нужны: команды запускают
+и проверяет каталог. Для работы с каталогом отдельное окружение и pip не нужны, команды запускают
 Python прямо на папке с исходниками, поэтому каталог, который вы правите, — это ваш git-репозиторий.
 
 **Windows** — двойной щелчок по `install.cmd` или в PowerShell:
@@ -327,4 +327,4 @@ MIT. Скиллы и плагины в каталоге принадлежат �
 
 **DAKIR — Инженерия повседневности.**
 
-Built by DAKIR · [GitHub](https://github.com/Dakirchik) · [Хабр](https://habr.com/ru/users/Dakirchik/)
+Built by [DAKIR](https://github.com/Dakirchik) · [Хабр](https://habr.com/ru/users/Dakirchik/)
