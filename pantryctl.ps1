@@ -47,6 +47,8 @@ $BinDir = if ($env:SKILLPANTRY_BINDIR) { $env:SKILLPANTRY_BINDIR } else { Join-P
 $DataDir = if ($env:SKILLPANTRY_HOME) { $env:SKILLPANTRY_HOME } else { Join-Path $HomeDir ".skillpantry" }
 $StateFile = Join-Path $AppDir "install.json"
 $ConfigFile = Join-Path $DataDir "config.toml"
+$Runtime = Join-Path $AppDir "venv"
+$RuntimePython = Join-Path $Runtime "Scripts/python.exe"
 $MinPy = [Version]"3.11"
 
 # ---- language: same priority as in Python (skillpantry/i18n.py) -------------------------
@@ -104,7 +106,7 @@ function Test-PythonCandidate([string]$exe, [string[]]$pre) {
         # Single quotes only: Windows PowerShell 5.1 does not escape " in arguments of native
         # programs, so python would get broken code (SyntaxError) and Python would be "not found".
         $code = 'import sys;print(sys.executable);print(''%d.%d.%d'' % sys.version_info[:3])'
-        $out = & $exe @pre -c $code 2>$null
+        $out = & $exe @pre -I -B -c $code 2>$null
         if ($LASTEXITCODE -ne 0 -or -not $out) { return $null }
         $lines = @($out)
         if ($lines.Count -lt 2) { return $null }
@@ -240,12 +242,18 @@ function Write-Shims($py) {
     Step (T "Commands skillpantry, pantry, pantryctl" "Команды skillpantry, pantry, pantryctl")
     New-Item -ItemType Directory -Path $BinDir -Force | Out-Null
     if ($OnWindows) {
-        $src = ConvertTo-CmdPath $Source
-        $exe = ConvertTo-CmdPath $py.Path
-        $run = "@echo off`r`nset ""PYTHONPATH=$src;%PYTHONPATH%""`r`n""$exe"" -X utf8 -m skillpantry %*`r`n"
+        if ($BinDir -eq (Join-Path $AppDir "bin")) {
+            $src = '%~dp0..\venv'
+            $exe = "$src\Scripts\python.exe"
+        } else {
+            $src = ConvertTo-CmdPath $Runtime
+            $exe = ConvertTo-CmdPath $RuntimePython
+        }
+        $run = "@echo off`r`nsetlocal DisableDelayedExpansion`r`n""$exe"" -I -B -X utf8 -m skillpantry %*`r`n"
         Write-Cmd (Join-Path $BinDir "skillpantry.cmd") $run
         Write-Cmd (Join-Path $BinDir "pantry.cmd") $run
-        $ctl = "@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -File ""$src\pantryctl.ps1"" %*`r`n"
+        # Release the batch file before PowerShell runs so uninstall can delete the shim.
+        $ctl = "@echo off`r`nsetlocal DisableDelayedExpansion`r`n(goto) 2>nul & powershell -NoProfile -ExecutionPolicy Bypass -File ""$src\pantryctl.ps1"" %*`r`n"
         Write-Cmd (Join-Path $BinDir "pantryctl.cmd") $ctl
     } else {
         $run = "#!/bin/sh`nPYTHONPATH='$Source'`${PYTHONPATH:+:`$PYTHONPATH}`nexport PYTHONPATH`nexec '$($py.Path)' -X utf8 -m skillpantry `"`$@`"`n"
@@ -322,7 +330,7 @@ function Ensure-Config {
 # Folder for the folder target (-t folder) when -d is not given
 # library = $(ConvertTo-TomlString $defaultLib)
 
-# Your own folder with catalog manifests (default - skillpantry\catalog in the sources)
+# Your own folder with catalog manifests (default - built-in catalog)
 # catalog = "D:/my-catalog"
 "@
         Write-Utf8 $ConfigFile ($tpl.Replace("`r`n", "`n") + "`n")
@@ -341,6 +349,10 @@ function Ensure-Config {
 function Invoke-Shelf([string[]]$argList) {
     $state = Read-State
     if (-not $state) { Fail (T "skillpantry is not installed. Run: .\pantryctl.ps1 install" "skillpantry не установлен. Запустите: .\pantryctl.ps1 install") }
+    if ($OnWindows) {
+        & $state.python -I -B -X utf8 -m skillpantry @argList | Out-Host
+        return $LASTEXITCODE
+    }
     $old = $env:PYTHONPATH
     $sep = [IO.Path]::PathSeparator
     $env:PYTHONPATH = if ($old) { "$($state.source)$sep$old" } else { $state.source }
@@ -354,9 +366,13 @@ function Move-Legacy($py) {
     $legacyHome = Join-Path $HomeDir ".skillshelf"
     if (-not $env:SKILLPANTRY_HOME -and (Test-Path $legacyHome) -and -not (Test-Path $DataDir)) {
         # Python moves the data and fixes the paths in the install journal
-        $old = $env:PYTHONPATH
-        $env:PYTHONPATH = $Source
-        try { & $py.Path -c 'from skillpantry.config import home_dir; home_dir()' } finally { $env:PYTHONPATH = $old }
+        if ($OnWindows) {
+            & $RuntimePython -I -B -c 'from skillpantry.config import home_dir; home_dir()'
+        } else {
+            $old = $env:PYTHONPATH
+            $env:PYTHONPATH = $Source
+            try { & $py.Path -c 'from skillpantry.config import home_dir; home_dir()' } finally { $env:PYTHONPATH = $old }
+        }
         if (Test-Path $DataDir) { Ok (T "data moved: $legacyHome -> $DataDir" "данные перенесены: $legacyHome -> $DataDir") }
     }
     $legacyApp = if ($OnWindows) { Join-Path $env:LOCALAPPDATA "skillshelf" } else {
@@ -391,6 +407,13 @@ function Cmd-Install {
     if (-not (Test-Path (Join-Path $Source "skillpantry/__init__.py"))) { Fail (T "No skillpantry folder next to the script - run pantryctl.ps1 from the repository root" "Рядом со скриптом нет папки skillpantry - запустите pantryctl.ps1 из корня репозитория") }
     $py = Ensure-Python
     Ensure-Git
+    if ($OnWindows) {
+        Step (T "Private Python environment" "Отдельное окружение Python")
+        $basePython = & $py.Path -I -c 'import sys; print(sys._base_executable)'
+        if ($LASTEXITCODE -ne 0 -or -not $basePython) { Fail "Python" }
+        & $basePython -I -B -X utf8 (Join-Path $Source "windows_runtime.py") install $AppDir
+        if ($LASTEXITCODE -ne 0) { Fail (T "Installation failed" "Установка не удалась") }
+    }
     Move-Legacy $py
     Write-Shims $py
     Add-ToUserPath
@@ -398,6 +421,10 @@ function Cmd-Install {
     New-Item -ItemType Directory -Path $AppDir -Force | Out-Null
     $state = [ordered]@{ version = (Get-Version); source = $Source; python = $py.Path; bin = $BinDir
         installed_at = (Get-Date).ToString("s"); platform = $(if ($OnWindows) { "windows" } else { "unix-pwsh" }) }
+    if ($OnWindows) {
+        $state.python = $RuntimePython
+        $state["base_python"] = $basePython
+    }
     Write-Utf8 $StateFile ($state | ConvertTo-Json)
     Step (T "Check" "Проверка")
     $code = Invoke-Shelf @("validate")
@@ -408,6 +435,10 @@ function Cmd-Install {
     Info (T "List for Claude Code:                skillpantry list -t claude-code" "Список для Claude Code:                       skillpantry list -t claude-code")
     Info (T "Manage the installation:             pantryctl status | update | uninstall" "Управление установкой:                        pantryctl status | update | uninstall")
     Info (T "Language:                            skillpantry lang en | ru" "Язык:                                         skillpantry lang en | ru")
+    if ($OnWindows) {
+        Info (T "Installed in $Runtime. Keep the base Python. The extracted ZIP folder can be removed." "Установлено в $Runtime. Оставьте базовый Python. Распакованную папку можно удалить.")
+        return
+    }
     Info (T "The sources stay here and are used directly: $Source" "Исходники остаются здесь и используются напрямую: $Source")
     Info (T "If you move the folder - run install again." "Если переместите папку - запустите install ещё раз.")
 }
@@ -415,6 +446,12 @@ function Cmd-Install {
 function Cmd-Update {
     $state = Read-State
     if (-not $state) { Fail (T "skillpantry is not installed. Run: .\pantryctl.ps1 install" "skillpantry не установлен. Запустите: .\pantryctl.ps1 install") }
+    if ($OnWindows -and $PSScriptRoot -eq $Runtime) {
+        $script:Source = $state.source
+        if (-not (Test-Path -LiteralPath (Join-Path $Source "windows_runtime.py"))) {
+            Fail (T "Download a new release and run install.cmd. The installed version still works." "Скачайте свежий выпуск и запустите install.cmd. Установленная версия продолжает работать.")
+        }
+    }
     Step (T "Updating the sources" "Обновление исходников")
     if ((Test-Path (Join-Path $Source ".git")) -and (Get-Command git -ErrorAction SilentlyContinue)) {
         # Windows PowerShell 5.1 turns a native command's stderr into a terminating error
@@ -427,6 +464,11 @@ function Cmd-Update {
         } else { Info (T "the branch has no upstream (git push -u origin main) - skipping git pull" "у ветки нет удалённого репозитория (git push -u origin main) - пропускаю git pull") }
         $ErrorActionPreference = "Stop"
     } else { Info (T "not a git repository - update the files yourself (a new archive) and run update again" "не git-репозиторий - обновите файлы сами (новый архив) и повторите update") }
+    if ($OnWindows) {
+        if (-not $Python -and $state.base_python -and (Test-Path -LiteralPath $state.base_python)) { $script:Python = $state.base_python }
+        & (Join-Path $Source "pantryctl.ps1") install -Python $Python -Lang $Lang -Yes:$Yes -NoPath:$NoPath
+        return
+    }
     $py = Test-PythonCandidate $state.python @()
     if (-not $py) { Warn (T "the saved Python no longer works, looking again" "сохранённый Python больше не работает, ищу заново"); $py = Ensure-Python }
     Write-Shims $py
@@ -451,11 +493,18 @@ function Cmd-Uninstall {
             if (-not (Ask (T "Delete the install journal and cache anyway?" "Всё равно удалить журнал установок и кэш?") $false)) { $script:Purge = $false }
         }
     }
+    $state = Read-State
+    if ($OnWindows -and $state.base_python -and (Test-Path -LiteralPath (Join-Path $Runtime "pantry-files.json"))) {
+        $basePython = $state.base_python
+        if (-not (Test-Path -LiteralPath $basePython)) { $basePython = (Ensure-Python).Path }
+        & $basePython -I -B -X utf8 (Join-Path $Runtime "windows_runtime.py") remove $AppDir
+        if ($LASTEXITCODE -ne 0) { Fail (T "Removal failed" "Не удалось удалить программу") }
+    }
     foreach ($n in "skillpantry.cmd", "pantry.cmd", "pantryctl.cmd", "skillpantry", "pantry", "pantryctl") {
         $f = Join-Path $BinDir $n
         if (Test-Path $f) { Remove-Item $f -Force }
     }
-    Remove-FromUserPath
+    if (-not $NoPath) { Remove-FromUserPath }
     if (Test-Path $StateFile) { Remove-Item $StateFile -Force }
     foreach ($d in @($BinDir, $AppDir)) {
         if ((Test-Path $d) -and -not (Get-ChildItem $d -Force | Select-Object -First 1)) { Remove-Item $d -Force }
@@ -480,17 +529,17 @@ function Cmd-Uninstall {
             }
         }
     } else { Info (T "Data (install journal, cache, backups, config.toml, your own entries) kept: $DataDir  (-Purge removes it)" "Данные (журнал установок, кэш, резервные копии, config.toml, свои записи) оставлены: $DataDir  (-Purge удалит)") }
-    Info (T "Sources left untouched: $Source" "Исходники не трогаю: $Source")
+    Info (T "Source files kept" "Исходные файлы сохранены")
 }
 
 function Cmd-Status {
     $state = Read-State
-    Write-Host "skillpantry $(Get-Version)" -ForegroundColor White
+    if ($state) { Write-Host "skillpantry $($state.version)" -ForegroundColor White }
     if (-not $state) { Warn (T "not installed (.\pantryctl.ps1 install)" "не установлен (.\pantryctl.ps1 install)"); return }
     $when = $state.installed_at
     if ($when -is [datetime]) { $when = $when.ToString("yyyy-MM-dd HH:mm") }
     Info (T "installed:    $when  (version $($state.version))" "установлен:   $when  (версия $($state.version))")
-    Info ((T "sources:      " "исходники:    ") + $state.source + $(if (-not (Test-Path $state.source)) { T '  [!] the folder is gone - run install from the new folder' '  [!] папки нет - запустите install из новой папки' }))
+    Info ((T "updates from: " "обновления из: ") + $state.source)
     $ok = Test-PythonCandidate $state.python @()
     Info ("python:       $($state.python)" + $(if ($ok) { "  ($($ok.Version))" } else { T '  [!] does not start - pantryctl update' '  [!] не запускается - pantryctl update' }))
     Info ((T "commands:     " "команды:      ") + $BinDir + $(if (Test-InPath $BinDir) { '' } else { T '  (not on PATH in this window - open a new one)' '  (в этом окне не в PATH - откройте новое)' }))
@@ -502,7 +551,7 @@ function Cmd-Status {
 }
 
 function Cmd-Paths {
-    Info ((T "sources     " "исходники   ") + $Source)
+    if ($OnWindows) { Info ("Python      " + $RuntimePython) } else { Info ("Source      " + $Source) }
     Info ((T "program     " "программа   ") + $AppDir)
     Info ((T "commands    " "команды     ") + $BinDir)
     Info ((T "data        " "данные      ") + $DataDir)

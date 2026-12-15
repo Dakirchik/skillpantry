@@ -39,10 +39,10 @@ CTL = "pantryctl"
 def remove():
     # Use the product's own controller. Never purge the user's database or library.
     if os.name == "nt":
-        app = Path(os.environ["LOCALAPPDATA"])/REPO
-        if not (app/"bin"/(CTL+".cmd")).is_file():
+        app = Path(os.getenv("SKILLPANTRY_APPDIR") or Path(os.environ["LOCALAPPDATA"])/REPO)
+        if not (Path(os.getenv("SKILLPANTRY_BINDIR") or app/"bin")/(CTL+".cmd")).is_file():
             raise FileNotFoundError(CTL)
-        script = app/"brainctl.ps1" if CTL=="brainctl" else Path(__file__).resolve().parents[1]/"pantryctl.ps1"
+        script = app/"venv"/"pantryctl.ps1"
         if not script.is_file():
             raise FileNotFoundError(str(script))
         shell = Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe"

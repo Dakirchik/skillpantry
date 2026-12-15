@@ -84,8 +84,12 @@ git clone https://github.com/Dakirchik/skillpantry && cd skillpantry
 ```
 
 On macOS you can also double-click `install.command`. The installer creates the `skillpantry`,
-`pantry` and `pantryctl` commands and puts them on PATH. No venv, no pip: the commands run Python
-straight on the source folder, so `git pull` (or `pantryctl update`) is the whole update.
+`pantry` and `pantryctl` commands and puts them on PATH. On Windows the installer copies the program,
+catalog and controller into %LOCALAPPDATA%\skillpantry\venv. Keep the base Python 3.11+
+installed. The extracted folder can be removed. Open a new terminal and run pantry.
+Use pantryctl paths to check the interpreter. Run install.cmd from a new ZIP to upgrade,
+or pantryctl update if you kept the clone. Keep personal entries in ~/.skillpantry/catalog.
+Uninstalling keeps personal data. On macOS and Linux keep the source folder.
 Manage the installation with `pantryctl status | update | paths | config | uninstall [--purge]`.
 
 ## Quick start
