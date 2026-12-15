@@ -41,14 +41,34 @@ def test_restore_global(tmp_path,monkeypatch):
     monkeypatch.setattr(Path,"home",lambda:tmp_path)
     monkeypatch.setattr(menu,"CONFIG",tmp_path/"prefs/config.json")
     monkeypatch.setattr(r,"drives",lambda:[disk])
-    for end in [["enter"],["down","down","enter","enter"]]:
+    for end in [
+        ["enter", "left", "backspace", "esc", "esc"],
+        ["backspace", "left", "enter", "enter", "down", "down", "enter", "enter"],
+    ]:
         term=Term(keys=["enter","enter","space","enter","enter"]+end,out=io.StringIO(),size=(89,32))
         menu.restore_here(term,None,{})
-        if len(end)==1:
+        if end[0] == "enter":
             assert old.read_bytes()==b"old" and not menu.CONFIG.parent.exists()
     assert old.read_bytes()==b"new" and (old.parent/"info").read_bytes()==b"info"
     assert not (old.parent.parent/"beta").exists()
     assert next(menu.CONFIG.parent.rglob("SKILL.md")).read_bytes()==b"old"
+
+
+def test_restore_in_project_after_picker_cancel(tmp_path, monkeypatch):
+    disk = tmp_path / "usb"
+    project = tmp_path / "Проект с пробелами"
+    project.mkdir()
+    storage(disk, {"alpha/SKILL.md": b"demo"})
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(menu, "CONFIG", tmp_path / "prefs/config.json")
+    monkeypatch.setattr(r, "drives", lambda: [disk])
+    picked = iter(["", str(project)])
+    monkeypatch.setattr(menu, "browse_project_folder", lambda: next(picked))
+    keys = ["enter", "down", "enter", "down", "enter", "enter", "enter",
+            "left", "enter", "enter", "down", "down", "enter", "enter"]
+    menu.restore_here(Term(keys=keys, out=io.StringIO(), size=(90, 32)), None, {})
+    assert (project / ".agents/skills/alpha/SKILL.md").read_bytes() == b"demo"
+    assert not (tmp_path / ".agents").exists()
 
 
 def test_recheck_before_replace(tmp_path):

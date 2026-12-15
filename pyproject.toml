@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "skillpantry"
-version = "0.10.1"
+version = "0.10.2"
 description = "Pick reviewed AI-agent skills, rules and MCP servers in a terminal UI and install them into Claude Code, Codex, Gemini CLI, Cursor or a plain folder — pinned, audited, removable."
 readme = "README.md"
 requires-python = ">=3.11"
